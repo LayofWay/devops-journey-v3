@@ -1,0 +1,66 @@
+# Сигнализацию пока выключаем — добавим позже
+alertmanager:
+  enabled: false
+
+# k3s: встроенные etcd/scheduler/controller-manager/proxy не отдают метрики
+# стандартно — выключаем, чтобы не висели "down"-таргеты
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# Prometheus — сборщик метрик
+prometheus:
+  prometheusSpec:
+    retention: 6h          # храним 6 часов (меньше RAM и диска)
+    scrapeInterval: 60s    # опрос раз в минуту, не 15с
+    resources:
+      requests: { cpu: 100m, memory: 300Mi }
+      limits:   { memory: 700Mi }
+
+# Grafana — панель
+grafana:
+  image:
+    tag: "12.0.0"        # ← стабильная версия вместо сырой 13.3.2
+  adminPassword: "admin"
+  resources:
+    requests: { cpu: 50m, memory: 150Mi }
+    limits:   { memory: 400Mi }
+  livenessProbe:
+    httpGet: { path: /api/health, port: 3000 }
+    initialDelaySeconds: 300    # 5 минут на загрузку плагинов перед первой проверкой
+    timeoutSeconds: 30
+    failureThreshold: 10
+  readinessProbe:
+    httpGet: { path: /api/health, port: 3000 }
+    initialDelaySeconds: 60
+    timeoutSeconds: 30
+    failureThreshold: 30
+  env:
+    GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_ON_STARTUP: "false"
+    GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    GF_ANALYTICS_REPORTING_ENABLED: "false"
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 50Mi }
+    limits:   { memory: 100Mi }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 30Mi }
+    limits:   { memory: 60Mi }
+
+prometheusOperator:
+  admissionWebhooks:
+    enabled: false      # убрали хрупкий pre-install hook
+  tls:
+    enabled: false      # ← оператор без внутреннего TLS (пропуск не нужен)
+  resources:
+    requests: { cpu: 50m, memory: 100Mi }
+    limits:   { memory: 200Mi }

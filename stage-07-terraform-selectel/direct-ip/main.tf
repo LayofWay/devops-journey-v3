@@ -1,8 +1,8 @@
 locals {
   nodes = {
-    "master"   = { name = "k3s-master", vcpus = 2, ram = 2048 }
-    "worker-1" = { name = "k3s-worker-1", vcpus = 2, ram = 2048 }
-    "worker-2" = { name = "k3s-worker-2", vcpus = 2, ram = 2048 }
+    "master"   = { name = "k3s-master", vcpus = 2, ram = 3072 }
+    "worker-1" = { name = "k3s-worker-1", vcpus = 2, ram = 3072 }
+    "worker-2" = { name = "k3s-worker-2", vcpus = 2, ram = 3072 }
   }
 }
 
