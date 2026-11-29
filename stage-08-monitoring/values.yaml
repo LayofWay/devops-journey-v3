@@ -24,6 +24,9 @@ prometheus:
 
 # Grafana — панель
 grafana:
+  grafana.ini:
+    server:
+      root_url: https://grafana.my-devops-site.ru
   image:
     tag: "12.0.0"        # ← стабильная версия вместо сырой 13.3.2
   adminPassword: "admin"
