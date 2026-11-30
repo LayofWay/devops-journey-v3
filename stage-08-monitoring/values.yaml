@@ -1,6 +1,10 @@
 # Сигнализацию пока выключаем — добавим позже
 alertmanager:
-  enabled: false
+  enabled: true
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 20m, memory: 50Mi }
+      limits:   { memory: 150Mi }
 
 # k3s: встроенные etcd/scheduler/controller-manager/proxy не отдают метрики
 # стандартно — выключаем, чтобы не висели "down"-таргеты

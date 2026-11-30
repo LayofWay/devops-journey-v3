@@ -368,12 +368,18 @@
       become: no
       changed_when: false
 
-    - name: Install/Upgrade kube-prometheus-stack (Grafana pinned to 12)
+    - name: Install/Upgrade kube-prometheus-stack (Grafana 12 + alerting)
       shell: >
         helm upgrade --install monitoring prometheus-community/kube-prometheus-stack
         --kubeconfig ~/k3s-config-local.yaml
         -n monitoring --create-namespace
         -f ~/devops-journey-v3/stage-08-monitoring/values.yaml
+        -f ~/devops-journey-v3/stage-08-monitoring/values-alerting-secret.yaml
+      delegate_to: localhost
+      become: no
+
+    - name: Wait for Alertmanager rollout
+      command: kubectl --kubeconfig ~/k3s-config-local.yaml -n monitoring rollout status statefulset/alertmanager-monitoring-kube-prometheus-alertmanager --timeout=180s
       delegate_to: localhost
       become: no
 

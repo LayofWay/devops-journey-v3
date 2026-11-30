@@ -32,3 +32,4 @@ stage-07-terraform-selectel/terraform.tfvars
 stage-07-terraform-selectel/direct-ip/terraform.tfvars
 stage-07-terraform-selectel/floating-ip/terraform.tfvars
 stage-07-terraform-selectel/floating-nat/terraform.tfvars
+stage-08-monitoring/values-alerting-secret.yaml
