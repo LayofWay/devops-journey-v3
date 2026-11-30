@@ -378,8 +378,20 @@
       delegate_to: localhost
       become: no
 
-    - name: Wait for Alertmanager rollout
-      command: kubectl --kubeconfig ~/k3s-config-local.yaml -n monitoring rollout status statefulset/alertmanager-monitoring-kube-prometheus-alertmanager --timeout=180s
+    - name: Wait for Alertmanager StatefulSet (operator creates it asynchronously)
+      shell: |
+        i=1
+        while [ $i -le 30 ]; do
+          if kubectl --kubeconfig ~/k3s-config-local.yaml get statefulset alertmanager-monitoring-kube-prometheus-alertmanager -n monitoring >/dev/null 2>&1; then
+            kubectl --kubeconfig ~/k3s-config-local.yaml -n monitoring rollout status statefulset/alertmanager-monitoring-kube-prometheus-alertmanager --timeout=180s
+            exit $?
+          fi
+          echo "Waiting for operator to create Alertmanager StatefulSet... ($i/30)"
+          sleep 10
+          i=$((i + 1))
+        done
+        echo "ERROR: Alertmanager StatefulSet not created after 300s."
+        exit 1
       delegate_to: localhost
       become: no
 

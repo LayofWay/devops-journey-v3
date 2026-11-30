@@ -1,78 +1,102 @@
-# DevOps Journey v3: Перерождение 🦅
+# 🚀 Self-Managed k3s GitOps Platform
 
-# 🚀 DevOps Journey v3: От скриптов до GitOps
+Production-grade платформа на облаке Selectel: инфраструктура как код, автоматический bootstrap кластера, непрерывная доставка (GitOps), наблюдаемость и алертинг. Всё поднимается **с нуля двумя командами**.
 
-Этот репозиторий содержит полный цикл разработки и развертывания веб-приложения (Flask + PostgreSQL) с использованием современных DevOps-практик. Проект создан с нуля как демонстрация навыков автоматизации, контейнеризации и оркестрации.
+## 🏗️ Архитектура
 
-## 🛠️ Технологический стек
-- **IaC:** Ansible, Ansible Vault
-- **Контейнеризация:** Docker, Docker Compose
-- **Оркестрация:** Kubernetes (Kind), Deployments, Services, Ingress, PVC, Secrets, ConfigMaps
-- **CI/CD & GitOps:** GitHub Actions, Self-hosted Runner
+```mermaid
+flowchart TB
+    Dev[Developer] -->|git push| AppRepo[(GitHub: app)]
+    AppRepo -->|CI build| GHA[GitHub Actions]
+    GHA -->|push image| DH[(Docker Hub)]
 
-## 🏗️ Архитектура проекта
-Проект разделен на логические этапы:
-1. `stage-01-ansible`: Автоматизированная установка и настройка PostgreSQL с безопасным хранением паролей (Vault).
-2. `stage-02-docker`: Контейнеризация Flask-приложения, управление переменными окружения (.env) и базовый CI-пайплайн.
-3. `stage-03-kubernetes`: Полный перенос стека в K8s. Включает:
-   - Отказоустойчивость (3 реплики приложения).
-   - Постоянное хранение данных БД (PersistentVolumeClaim).
-   - Ограничение ресурсов (Requests/Limits) для защиты кластера.
-   - Маршрутизацию трафика через NGINX Ingress Controller.
-   - **GitOps:** Автоматическая сборка и деплой новых версий при `git push` через локальный Self-hosted Runner.
+    subgraph IaC[Infrastructure as Code]
+        TF[Terraform] -->|provision| VMs[Selectel: 1 master + 2 workers]
+        ANS[Ansible] -->|bootstrap| K3S[k3s cluster]
+    end
 
-## 🚀 Как запустить локально (Kubernetes)
+    subgraph Cluster[k3s cluster]
+        IU[ArgoCD Image Updater] -->|update tag| Manifests[(GitHub: manifests)]
+        Manifests -->|sync| ARGO[ArgoCD]
+        ARGO -->|deploy| APP[App pods]
+        TR[Traefik Ingress] --> APP
+        TR --> ARGOUI[ArgoCD UI]
+        TR --> GRAF[Grafana]
+        CM[cert-manager] -->|TLS| LE[Let's Encrypt]
+        PROM[Prometheus] --> GRAF
+        PROM --> AM[Alertmanager]
+    end
 
-### Предварительные требования
-- Установленные `docker`, `kind`, `kubectl`
-- Локальный кластер с именем `devops-lab`
-
-### Пошаговый запуск
-1. Загрузите образ приложения в кластер:
-   ```bash
-   cd stage-02-docker/app
-   docker build -t devops-app:v1 .
-   kind load docker-image devops-app:v1 --name devops-lab
-
-2. Примените манифесты Kubernetes (включая секреты, конфиги и ingress):
-   cd ../../stage-03-kubernetes/manifests
-   kubectl apply -f .
-
-3. Пробросьте порт для локального доступа:
-   kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80
-
-4. Откройте в браузере или через curl: http://127.0.0.1:8080/
+    DH -.->|watch new tags| IU
+    VMs --> Cluster
+    AM -->|email| MAIL[Inbox]
+    User[User] -->|HTTPS| TR
 ```
 
-🔐 Безопасность
-Пароли не хранятся в открытом виде в коде или Dockerfile.
-Используется ansible-vault для шифрования секретов на этапе IaC.
-В Kubernetes секреты управляются через объект Secret, а конфигурации вынесены в ConfigMap.
+## 🧰 Стек
 
+| Слой | Инструмент |
+|------|-----------|
+| Облако | Selectel (OpenStack), прямые публичные IP |
+| Инфраструктура | Terraform |
+| Конфигурация | Ansible |
+| Оркестрация | k3s (Kubernetes) |
+| GitOps | ArgoCD + Image Updater |
+| CI | GitHub Actions |
+| Реестр | Docker Hub |
+| Ingress + TLS | Traefik + cert-manager (Let's Encrypt) |
+| Наблюдаемость | Prometheus + Grafana |
+| Алертинг | Alertmanager → email (SMTP) |
+| Авто-рестарт | Stakater Reloader |
 
-## 🛡️ Air-gapped Deployment (Обход сетевых ограничений)
+## 🔄 Как работает GitOps-петля
 
-При развертывании в средах с нестабильным интернетом или VPN, рекомендуется использовать паттерн "Air-gapped deployment":
+1. Разработчик пушит код в **app-репозиторий**.
+2. **GitHub Actions** собирает Docker-образ и пушит в **Docker Hub**.
+3. **ArgoCD Image Updater** видит новый тег → обновляет манифест в **manifests-репозитории**.
+4. **ArgoCD** синхронизирует манифест → деплоит новую версию.
+5. **Reloader** перезапускает поды при изменении ConfigMap/Secret.
+6. **cert-manager** выдаёт TLS, **Traefik** маршрутизирует HTTPS.
 
-### Шаг 1: Скачивание образов на хост-машину
+## ⚡ Быстрый старт
+
 ```bash
-docker pull quay.io/prometheus/prometheus:v2.47.2
-docker pull quay.io/prometheus/alertmanager:v0.26.0
-docker pull quay.io/prometheus/node-exporter:v1.6.1
-docker pull registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.10.0
-docker pull quay.io/prometheus-operator/prometheus-operator:v0.68.0
-docker pull grafana/grafana:10.1.5
+# 1. Инфраструктура
+cd stage-07-terraform-selectel/direct-ip
+terraform apply
 
-### Шаг 2: Загрузка образов в кластер kind
-kind load docker-image quay.io/prometheus/prometheus:v2.47.2 --name devops-lab
-kind load docker-image quay.io/prometheus/alertmanager:v0.26.0 --name devops-lab
-kind load docker-image quay.io/prometheus/node-exporter:v1.6.1 --name devops-lab
-kind load docker-image registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.10.0 --name devops-lab
-kind load docker-image quay.io/prometheus-operator/prometheus-operator:v0.68.0 --name devops-lab
-kind load docker-image grafana/grafana:10.1.5 --name devops-lab
+# 2. Обновить DNS (app/argocd/grafana → IP мастера)
 
-### Шаг 3: Установка Helm-чарта (образы уже внутри кластера)
-helm install prometheus prometheus-community/kube-prometheus-stack \
-  --namespace monitoring \
-  --create-namespace
+# 3. Кластер + весь стек
+cd stage-06-self-managed-k3s/local-install
+ansible-playbook -i ../ansible/inventory.ini k3s-install-local.yml
+```
 
+Результат: app / argocd / grafana по HTTPS, мониторинг и алерты на почту.
+
+## 📊 Наблюдаемость
+
+- **Grafana**: готовые дашборды Kubernetes (CPU/RAM/сеть по нодам и подам).
+- **Prometheus**: сбор метрик + правила алертов.
+- **Alertmanager**: уведомления на email (FIRING/RESOLVED).
+
+## 🧠 Инженерные задачи, которые пришлось решить
+
+- Блокировка registry.terraform.io в РФ → официальное зеркало Selectel.
+- Блокировка GitHub на серверах → локальное скачивание бинарника k3s + копирование через Ansible.
+- DNS-кэш с суточным TTL ронял выпуск сертификатов → CoreDNS на свежие публичные резолверы.
+- Grafana 13 (bleeding edge) не стартовала → пин стабильной 12.0.0.
+- Каскадный отказ при 2 ГБ воркерах → анализ RAM vs CPU, подъём памяти.
+- Telegram заблокирован с серверов → алертинг через email SMTP.
+- Асинхронное создание ресурсов оператором → циклы ожидания в плейбуке.
+
+## 📁 Структура
+
+```
+stage-03-kubernetes/       # манифесты + Helm-чарт приложения
+stage-06-self-managed-k3s/ # Ansible: bootstrap кластера
+stage-07-terraform-selectel/
+  ├── direct-ip/           # лёгкий вариант (прямые IP)
+  └── floating-nat/        # продвинутый (роутер + NAT)
+stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
+```
