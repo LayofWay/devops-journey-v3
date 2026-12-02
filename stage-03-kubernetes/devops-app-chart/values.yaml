@@ -176,7 +176,7 @@ volumeMounts: []
 
 # Данные для ConfigMap
 config:
-  WELCOME_MESSAGE: "\U0001F680 GitOps работает! ConfigMap dashboard\U0001F3AF"
+  WELCOME_MESSAGE: "\U0001F680 GitOps работает!!! ConfigMap dashboard🎯"
 # Данные для Secret (должны быть в base64!)
 # Чтобы закодировать: echo -n 'mysecretpassword' | base64
 secret:
