@@ -39,8 +39,9 @@ PAGE = """<!DOCTYPE html>
     border-radius:8px; border:1px solid rgba(255,255,255,0.1); }
   .footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
     gap:12px; font-size:13px; color:#9ca3af; }
-  .links a { color:#60a5fa; text-decoration:none; margin-left:16px; }
-  .links a:hover { text-decoration:underline; }
+  .links a { color:#fff; background:rgba(96,165,250,0.2); border:1px solid #60a5fa55;
+    padding:8px 16px; border-radius:8px; text-decoration:none; margin-left:10px; transition:background .2s; }
+  .links a:hover { background:rgba(96,165,250,0.45); }
   .pod { font-family:monospace; color:#a78bfa; }
 </style>
 </head>
