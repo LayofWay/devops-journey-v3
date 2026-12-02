@@ -103,9 +103,11 @@ stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
 
 ## 📸 Скриншоты
 
-### Grafana — мониторинг кластера
+### Grafana — Мониторинг кластера
 ![Grafana](docs/images/grafana.png)
 
 ### ArgoCD — GitOps деплой
 ![ArgoCD](docs/images/argocd.png)
 
+### APP — Главная страница
+![App](docs/images/app.png)
