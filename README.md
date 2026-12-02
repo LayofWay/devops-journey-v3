@@ -100,3 +100,12 @@ stage-07-terraform-selectel/
   └── floating-nat/        # продвинутый (роутер + NAT)
 stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
 ```
+
+## 📸 Скриншоты
+
+### Grafana — мониторинг кластера
+![Grafana](docs/images/grafana.png)
+
+### ArgoCD — GitOps деплой
+![ArgoCD](docs/images/argocd.png)
+
