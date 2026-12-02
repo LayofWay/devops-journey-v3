@@ -176,7 +176,7 @@ volumeMounts: []
 
 # Данные для ConfigMap
 config:
-  WELCOME_MESSAGE: "\U0001F680 GitOps работает! Изменение пришло из GitHub! ПОЛНЫЙ АВТОПИЛОТ! Reloader сделал restart сам! ФИНИШ"
+  WELCOME_MESSAGE: "\U0001F680 GitOps работает! ConfigMap dashboard🎯"
 # Данные для Secret (должны быть в base64!)
 # Чтобы закодировать: echo -n 'mysecretpassword' | base64
 secret:
@@ -192,3 +192,4 @@ affinity:
           operator: DoesNotExist
         - key: node-role.kubernetes.io/master
           operator: DoesNotExist
+
