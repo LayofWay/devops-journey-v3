@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "devops-app-chart.fullname" . }}
+  annotations:
+    reloader.stakater.com/auto: "true"
   labels:
     {{- include "devops-app-chart.labels" . | nindent 4 }}
 spec:
@@ -15,7 +17,6 @@ spec:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
-        reloader.stakater.com/auto: "true"
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
