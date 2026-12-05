@@ -1,0 +1,53 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: service-urls
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  jobName: blackbox-http
+  interval: 30s          # щупаем каждые 30с
+  module: http_2xx
+  prober:
+    url: blackbox-prometheus-blackbox-exporter:9115
+  targets:
+    staticConfig:
+      static:
+        - https://app.my-devops-site.ru
+        - https://argocd.my-devops-site.ru
+        - https://grafana.my-devops-site.ru
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: service-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: service-availability
+      rules:
+        - alert: URLDown
+          expr: probe_success == 0
+          for: 30s        # ← быстро!
+          labels:
+            severity: critical
+          annotations:
+            summary: "🔗 Сервис недоступен: {{ $labels.instance }}"
+            description: "Проверка {{ $labels.instance }} не проходит более 30 секунд."
+        - alert: AppReplicasDown
+          expr: kube_deployment_status_replicas_available{deployment="app"} == 0
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "🔥 Приложение app: 0 доступных реплик!"
+        - alert: SSLCertExpiringSoon
+          expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "🔒 Сертификат {{ $labels.instance }} истекает < 14 дней"

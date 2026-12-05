@@ -103,11 +103,30 @@ stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
 
 ## 📸 Скриншоты
 
-### Grafana — Мониторинг кластера
-![Grafana](docs/images/grafana.png)
+### APP — Главная страница
+![App](docs/images/app.png)
 
 ### ArgoCD — GitOps деплой
 ![ArgoCD](docs/images/argocd.png)
 
-### APP — Главная страница
-![App](docs/images/app.png)
+### Grafana — Мониторинг кластера
+![Grafana](docs/images/grafana.png)
+
+## 🔗 Мониторинг доступности сервисов и ссылок
+
+Проверка доступности через **Blackbox Exporter** («щуп») + быстрые алерты на почту.
+
+- **Blackbox Exporter** проверяет URL (app / argocd / grafana) изнутри кластера.
+- **Prometheus** собирает метрику `probe_success` (1 = жив, 0 = мёртв).
+- **Быстрые правила** (`for: 30s` вместо дефолтных 15m): `UrlDown`, `AppDeploymentDown`, `NodeDiskAlmostFull`, `NodeHighMemory`.
+- **Alertmanager** шлёт **HTML-письма** (🔴 АВАРИЯ / 🟢 ВОССТАНОВЛЕНО) с кнопками на Grafana/ArgoCD.
+
+> Нюанс: статус таргета «UP» = доступность щупа; здоровье сайта — в метрике `probe_success`.
+
+### Скриншоты
+![Blackbox targets](docs/images/blackbox-targets.png)
+![Alert email](docs/images/alert-email.png)
+
+### Реализация
+- Scrape-конфиг с relabeling (`additionalScrapeConfigs`) — классический подход Prometheus.
+- Альтернатива, которую тоже знаю: operator-native **Probe CRD** (GitOps через ArgoCD).
