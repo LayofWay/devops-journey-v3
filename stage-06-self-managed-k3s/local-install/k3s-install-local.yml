@@ -424,3 +424,42 @@
       become: no
       register: grafana_cert_result
       failed_when: grafana_cert_result.rc != 0
+
+    - name: Install Blackbox Exporter (URL probe)
+      shell: >
+        helm upgrade --install blackbox prometheus-community/prometheus-blackbox-exporter
+        --kubeconfig ~/k3s-config-local.yaml -n monitoring
+      delegate_to: localhost
+      become: no
+
+    - name: Apply fast alert rules
+      command: kubectl --kubeconfig ~/k3s-config-local.yaml apply -f ~/devops-journey-v3/stage-08-monitoring/fast-alerts.yaml
+      delegate_to: localhost
+      become: no
+
+# --- ЛОГИРОВАНИЕ (Loki + Alloy) ---
+- name: Install Logging Stack
+  hosts: master
+  become: yes
+  tasks:
+    - name: Install Loki
+      shell: >
+        helm upgrade --install loki grafana/loki
+        --kubeconfig ~/k3s-config-local.yaml -n logging --create-namespace
+        -f ~/devops-journey-v3/stage-09-logging/loki-values.yaml
+      delegate_to: localhost
+      become: no
+
+    - name: Wait for Loki
+      command: kubectl --kubeconfig ~/k3s-config-local.yaml -n logging rollout status statefulset/loki --timeout=180s
+      delegate_to: localhost
+      become: no
+
+    - name: Install Alloy (log collector)
+      shell: >
+        helm upgrade --install alloy grafana/alloy
+        --kubeconfig ~/k3s-config-local.yaml -n logging
+        -f ~/devops-journey-v3/stage-09-logging/alloy-values.yaml
+      delegate_to: localhost
+      become: no
+  
