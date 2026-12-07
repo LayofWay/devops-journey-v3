@@ -160,5 +160,6 @@ stage-10-backup/           # Резервное копирование (Velero)
 - **Восстановление:** IaC поднимает кластер → `velero restore` возвращает данные.
 - IaC = скелет (инфраструктура), Velero = данные (то, чего нет в Git).
 
+### Скриншоты
 ![Velero backup](docs/images/velero-backup.png)
 ![Velero backup](docs/images/velero-backup2.png)
