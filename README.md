@@ -161,3 +161,4 @@ stage-10-backup/           # Резервное копирование (Velero)
 - IaC = скелет (инфраструктура), Velero = данные (то, чего нет в Git).
 
 ![Velero backup](docs/images/velero-backup.png)
+![Velero backup](docs/images/velero-backup2.png)
