@@ -48,6 +48,7 @@ flowchart TB
 | Наблюдаемость | Prometheus + Grafana |
 | Алертинг | Alertmanager → email (SMTP) |
 | Авто-рестарт | Stakater Reloader |
+| Логирование | Loki + Grafana Alloy |
 
 ## 🔄 Как работает GitOps-петля
 
@@ -93,12 +94,14 @@ ansible-playbook -i ../ansible/inventory.ini k3s-install-local.yml
 ## 📁 Структура
 
 ```
+stage-02-docker/           # Образ контейнера приложения
 stage-03-kubernetes/       # манифесты + Helm-чарт приложения
 stage-06-self-managed-k3s/ # Ansible: bootstrap кластера
 stage-07-terraform-selectel/
   ├── direct-ip/           # лёгкий вариант (прямые IP)
   └── floating-nat/        # продвинутый (роутер + NAT)
 stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
+stage-09-logging/          # Loki + Alloy (централизованные логи)
 ```
 
 ## 📸 Скриншоты
@@ -130,3 +133,19 @@ stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
 ### Реализация
 - Scrape-конфиг с relabeling (`additionalScrapeConfigs`) — классический подход Prometheus.
 - Альтернатива, которую тоже знаю: operator-native **Probe CRD** (GitOps через ArgoCD).
+
+## 📚 Централизованное логирование (Loki + Alloy)
+
+Логи всех подов собираются в Loki и доступны в Grafana рядом с метриками — единое окно для расследования инцидентов.
+
+- **Loki** — хранилище логов (single-binary, filesystem, retention 24h).
+- **Grafana Alloy** — сборщик (DaemonSet на каждой ноде): читает логи подов, навешивает метки (namespace/pod/container) через relabeling, шлёт в Loki.
+- **Grafana** — Explore → datasource Loki → запросы LogQL.
+
+### Примеры запросов (LogQL)
+- `{namespace="default"}` — все логи namespace.
+- `{namespace="default"} |= "error"` — фильтр по подстроке.
+- `{app="app"}` — логи конкретного приложения.
+
+### Скриншот
+![Grafana Logs](docs/images/grafana-logs.png)
