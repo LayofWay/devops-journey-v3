@@ -94,12 +94,12 @@ ansible-playbook -i ../ansible/inventory.ini k3s-install-local.yml
 ## 📁 Структура
 
 ```
-stage-02-docker/           # Образ контейнера приложения
-stage-03-kubernetes/       # манифесты + Helm-чарт приложения
+stage-02-docker/           # Исходный код приложения + Dockerfile
+stage-03-kubernetes/       # Манифесты + Helm-чарт приложения
 stage-06-self-managed-k3s/ # Ansible: bootstrap кластера
 stage-07-terraform-selectel/
-  ├── direct-ip/           # лёгкий вариант (прямые IP)
-  └── floating-nat/        # продвинутый (роутер + NAT)
+  ├── direct-ip/           # Лёгкий вариант (прямые IP)
+  └── floating-nat/        # Продвинутый (роутер + NAT)
 stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
 stage-09-logging/          # Loki + Alloy (централизованные логи)
 ```
