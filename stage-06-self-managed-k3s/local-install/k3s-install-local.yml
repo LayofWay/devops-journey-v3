@@ -463,3 +463,39 @@
       delegate_to: localhost
       become: no
   
+
+# --- БЭКАПЫ (Velero) ---
+- name: Install Velero Backup
+  hosts: master
+  become: yes
+  tasks:
+    - name: Check if Velero already installed
+      command: kubectl --kubeconfig ~/k3s-config-local.yaml get deployment velero -n velero
+      register: velero_check
+      failed_when: false
+      changed_when: false
+      delegate_to: localhost
+      become: no
+
+    - name: Install Velero (if absent)
+      shell: >
+        velero install --use-node-agent --default-volumes-to-fs-backup
+        --use-volume-snapshots=false --plugins velero/velero-plugin-for-aws:v1.11.1
+        --provider aws --bucket velero-k3s-backups --velero-pod-mem-limit=512Mi
+        --secret-file ~/devops-journey-v3/stage-10-backup/s3creds
+        --backup-location-config region=ru-1,s3ForcePathStyle="true",s3Url="https://s3.ru-1.storage.selcloud.ru",checksumAlgorithm=""
+        --kubeconfig ~/k3s-config-local.yaml
+      when: velero_check.rc != 0
+      delegate_to: localhost
+      become: no
+
+    - name: Create daily backup schedule (if absent)
+      shell: >
+        velero schedule create daily-backup --schedule="0 3 * * *"
+        --include-namespaces default,monitoring,logging --ttl 168h
+        --kubeconfig ~/k3s-config-local.yaml
+      register: sched
+      failed_when: sched.rc != 0 and 'already exists' not in sched.stderr
+      changed_when: sched.rc == 0
+      delegate_to: localhost
+      become: no

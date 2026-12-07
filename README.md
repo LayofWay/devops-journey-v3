@@ -49,6 +49,7 @@ flowchart TB
 | Алертинг | Alertmanager → email (SMTP) |
 | Авто-рестарт | Stakater Reloader |
 | Логирование | Loki + Grafana Alloy |
+| Бэкапы | Velero → Selectel S3 |
 
 ## 🔄 Как работает GitOps-петля
 
@@ -102,6 +103,7 @@ stage-07-terraform-selectel/
   └── floating-nat/        # Продвинутый (роутер + NAT)
 stage-08-monitoring/       # Prometheus + Grafana + Alertmanager
 stage-09-logging/          # Loki + Alloy (централизованные логи)
+stage-10-backup/           # Резервное копирование (Velero)
 ```
 
 ## 📸 Скриншоты
@@ -149,3 +151,13 @@ stage-09-logging/          # Loki + Alloy (централизованные ло
 
 ### Скриншот
 ![Grafana Logs](docs/images/grafana-logs.png)
+
+## 💾 Резервное копирование (Velero)
+
+Бэкапы ресурсов кластера и данных PVC во внешнее S3 (Selectel). Ежедневно в 03:00, хранение 7 дней.
+
+- **Velero server + node-agent (Kopia)** → Selectel S3.
+- **Восстановление:** IaC поднимает кластер → `velero restore` возвращает данные.
+- IaC = скелет (инфраструктура), Velero = данные (то, чего нет в Git).
+
+![Velero backup](docs/images/velero-backup.png)
