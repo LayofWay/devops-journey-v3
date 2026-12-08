@@ -25,11 +25,16 @@ flowchart TB
         CM[cert-manager] -->|TLS| LE[Let's Encrypt]
         PROM[Prometheus] --> GRAF
         PROM --> AM[Alertmanager]
+        BB[Blackbox Exporter] -->|probe_success| PROM
+        ALLOY[Alloy] -->|logs| LOKI[Loki]
+        LOKI --> GRAF
+        VELERO[Velero]
     end
 
     DH -.->|watch new tags| IU
     VMs --> Cluster
     AM -->|email| MAIL[Inbox]
+    VELERO -->|backup| S3[(Selectel S3)]
     User[User] -->|HTTPS| TR
 ```
 
@@ -162,4 +167,4 @@ stage-10-backup/           # Резервное копирование (Velero)
 
 ### Скриншоты
 ![Velero backup](docs/images/velero-backup.png)
-![Velero backup](docs/images/velero-backup2.png)
+![Velero backup](docs/images/velero-table.png)
