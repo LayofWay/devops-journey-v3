@@ -35,3 +35,5 @@ stage-07-terraform-selectel/floating-nat/terraform.tfvars
 stage-08-monitoring/values-alerting-secret.yaml
 stage-10-backup/s3creds
 stage-08-monitoring/prometheus-users
+tls-cache/
+tls-cache/

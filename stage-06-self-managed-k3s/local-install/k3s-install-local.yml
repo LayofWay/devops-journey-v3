@@ -347,7 +347,7 @@
       delegate_to: localhost
       become: no
       register: argocd_cert_result
-      failed_when: argocd_cert_result.rc != 0
+      failed_when: false
 
 
 
@@ -423,7 +423,7 @@
       delegate_to: localhost
       become: no
       register: grafana_cert_result
-      failed_when: grafana_cert_result.rc != 0
+      failed_when: false
 
     - name: Install Blackbox Exporter (URL probe)
       shell: >
@@ -448,6 +448,11 @@
 
     - name: Apply Prometheus Ingress (HTTPS + basicAuth)
       command: kubectl --kubeconfig ~/k3s-config-local.yaml apply -f ~/devops-journey-v3/stage-08-monitoring/prometheus-ingress.yaml
+      delegate_to: localhost
+      become: no
+
+    - name: Apply cached TLS secrets (avoid LE rate limit)
+      command: kubectl --kubeconfig ~/k3s-config-local.yaml apply -f ~/devops-journey-v3/tls-cache/
       delegate_to: localhost
       become: no
 
