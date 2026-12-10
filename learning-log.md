@@ -33,3 +33,15 @@ Dockerfile и app.py лежат в app/.
 ====================================
 
 
+## 2026-12-10 · stage-03-kubernetes
+
+Моя попытка: оркестратор/дирижёр ✅, 3 папки ✅, values ✅. Ошибки: манифест=контейнер, manifests/="старые", main.yaml.
+
+Мой вывод после разбора:
+- k8s = оркестратор (дирижёр): replicas, self-healing, reconciliation.
+- Манифест ≠ контейнер! Контейнеры создаёт только Deployment/Pod. Service/ConfigMap/Secret/Ingress — обвязка (сеть/конфиг/секрет/маршрут).
+- stage-03: devops-app-chart/ (Chart.yaml + values.yaml + templates/), manifests/ (GitOps: ArgoCD App, Image Updater, ClusterIssuer), old/ (старые plain), examples/ (.example шаблоны секретов).
+- Helm: templates (трафарет) + values (значения) + Chart.yaml (паспорт) → рендер → манифесты → k8s.
+- Система: control plane (API/etcd/scheduler/controller) + nodes (kubelet/containerd/kube-proxy). Цикл: желаемое (etcd) → реальность (reconciliation).
+- examples/git-creds-secret = GitHub PAT для ArgoCD (read) + Image Updater (write commits). Один файл.
+
