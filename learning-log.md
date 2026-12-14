@@ -45,3 +45,47 @@ Dockerfile и app.py лежат в app/.
 - Система: control plane (API/etcd/scheduler/controller) + nodes (kubelet/containerd/kube-proxy). Цикл: желаемое (etcd) → реальность (reconciliation).
 - examples/git-creds-secret = GitHub PAT для ArgoCD (read) + Image Updater (write commits). Один файл.
 
+=======================================
+
+## 2026-12-11
+
+🎮 Одна метафора: MMO-сервер
+k8s = игровой сервер. 
+Под = твой персонаж. 
+Манифест = заявка «каким должен быть персонаж».
+
+🔐 Secret = запечатанный конверт в инвентаре
+У персонажа в инвентаре два типа записок:
+ConfigMap = открытая записка: «текст приветствия 🚀». Все могут читать.
+Secret = запечатанный конверт: «пароль от БД». Помечен «секретно», но конверт прозрачный (base64) — кто дотянулся, тот прочтёт.
+При старте сервер вкладывает их персонажу в руки (env-переменные): WELCOME_MESSAGE из записки, DB_PASSWORD из конверта.
+
+👻 Фантом = старый автосейв
+Helm = установщик модов, который после установки пишет автосейв: «я поставил мониторинг, вот состояние» → это и есть секрет sh.helm.release.v1.monitoring.v1.
+
+🧩 CRD = мод, добавляющий новый тип предмета
+Базовая игра знает: меч (Pod), щит (Service), казарма (Deployment). Мод (CRD) добавляет новый тип предмета: «Сертификат», «Прометей», «Приложение».
+CRD = файл мода (описание нового типа).
+CR = конкретный предмет этого типа (твой devops-app-tls — предмет типа Certificate).
+Velero backup = полный сейв игрового мира (все объекты + прогресс). В S3 лежит: backups/ (описания), kopia/ (данные томов), restores/.
+
+Инсайт: при переустановке игры системные файлы ставятся заново, а твой прогресс — только из сейва. Velero = сейв прогресса.
+
+Игра (k8s) + моды (CRD) → здания (Pod/Certificate/Prometheus)
+Установщик (Helm) пишет журнал (фантом-секрет)
+Сундуки (Secret) = пароли/серты; записки (ConfigMap) = настройки
+Облачный save (Velero) = бэкап; грузим прогресс, не журнал
+Охранник (basicAuth) = Secret+Middleware+Ingress на двери
+
+========================================
+
+## 2026-12-14 · stage-04-gitops-monitoring
+
+Моя попытка: петля/ArgoCD/манифесты ✅. Забыл CI vs CD, git-creds vs repo-creds, содержимое stage-04.
+
+Мой вывод:
+- CI = GitHub Actions (сборка+тест+пуш образа). CD = ArgoCD (деплой). Image Updater = мост: следит за Docker Hub, пишет тег в values.yaml.
+- Петля: push → CI → Docker Hub → Image Updater → values.yaml → ArgoCD → rolling update.
+- git-creds = Secret(PAT) для ArgoCD(read)+Updater(write), основной. repo-creds = шаблон по URL, не использовали.
+- Реальные: manifests/*-LOCAL.yaml (gitignored); шаблоны: examples/*.example.
+- stage-04/all_manifests.yaml = legacy-бандл мониторинга (дашборды Grafana), заменён helm (stage-08).
