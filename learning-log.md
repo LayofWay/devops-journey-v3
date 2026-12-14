@@ -89,3 +89,14 @@ Velero backup = полный сейв игрового мира (все объе
 - git-creds = Secret(PAT) для ArgoCD(read)+Updater(write), основной. repo-creds = шаблон по URL, не использовали.
 - Реальные: manifests/*-LOCAL.yaml (gitignored); шаблоны: examples/*.example.
 - stage-04/all_manifests.yaml = legacy-бандл мониторинга (дашборды Grafana), заменён helm (stage-08).
+
+# · stage-05-cloud (Terraform)
+
+Моя попытка: Terraform ✅, multi-cloud ✅, managed vs self-managed ✅. Ошибки: state=инструкция (нет), provider=поставщик (неточно).
+
+Мой вывод:
+- Terraform = IaC: код → инфраструктура, переносимо.
+- provider = плагин-адаптер к API облака (openstack/yandex/aws), не сам поставщик.
+- config (.tf) = чертёж (желаемое). state (.tfstate) = опись построенного (реальное, ID/IP). Terraform: config vs state → plan → apply.
+- stage-05-cloud-* = эксперименты с Managed K8s в разных облаках (меняли из-за проблем с ресурсами).
+- stage-05 = Managed (мастер — сервис провайдера). stage-07 = self-managed (1 мастер + 2 воркера, всё сам).
