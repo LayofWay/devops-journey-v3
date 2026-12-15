@@ -114,3 +114,10 @@ Velero backup = полный сейв игрового мира (все объе
 - Структура: local-install/k3s-install-local.yml (текущий), ansible/k3s-install.yml (старый) + inventory.ini (gitignored) + argocd-password.yml (- ArgoCD пароль: подход = локальный файл (~/argocd-admin-password-local.txt), НЕ vault.
   Достаём авто-генерируемый: kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 -d.
 - ansible/argocd-password.yml (vault) = legacy, не используется → удалить/архив.)
+
+## 2026-12-15 · stage-07-terraform-selectel
+- flavor = тариф сервера (vCPU/RAM).
+- direct-ip = просто публичный IP; floating-nat = приватная сеть + router/NAT (общий egress) + floating IP (вход). Для малого проекта direct-ip достаточно.
+- inventory: local_file + templatefile(inventory.ini.tpl, {ip из ресурсов}) → пишет ansible/inventory.ini. Мост Terraform→Ansible.
+- зеркало: ~/.terraformrc (CLI-конфиг, не в репо), network_mirror → terraform-mirror.selectel.ru.
+- Файлы: main.tf (ресурсы), providers.tf (провайдеры), variables.tf (объявления), inventory.ini.tpl (шаблон), terraform.tfvars (значения, gitignored).
