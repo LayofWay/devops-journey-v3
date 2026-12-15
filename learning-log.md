@@ -100,3 +100,17 @@ Velero backup = полный сейв игрового мира (все объе
 - config (.tf) = чертёж (желаемое). state (.tfstate) = опись построенного (реальное, ID/IP). Terraform: config vs state → plan → apply.
 - stage-05-cloud-* = эксперименты с Managed K8s в разных облаках (меняли из-за проблем с ресурсами).
 - stage-05 = Managed (мастер — сервис провайдера). stage-07 = self-managed (1 мастер + 2 воркера, всё сам).
+
+
+## 2026-12-15 · stage-06 (Ansible/k3s)
+
+Моя попытка: почти всё ✅. Мелочь: мастер=server, воркеры=agent (не «агент на всех»).
+
+Мой вывод:
+- Ansible = автоматизация настройки ГОТОВЫХ серверов (tasks в playbook, адреса из inventory). Terraform создаёт, Ansible настраивает.
+- k3s: мастер = SERVER (control plane), воркеры = AGENT, join по node-token.
+- self-managed: больше ответственности/опыта; managed не вышел из-за ресурсов.
+- бинарник k3s качаем локально (GitHub blocked из облака) → копируем Ansible → обход ограничений.
+- Структура: local-install/k3s-install-local.yml (текущий), ansible/k3s-install.yml (старый) + inventory.ini (gitignored) + argocd-password.yml (- ArgoCD пароль: подход = локальный файл (~/argocd-admin-password-local.txt), НЕ vault.
+  Достаём авто-генерируемый: kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 -d.
+- ansible/argocd-password.yml (vault) = legacy, не используется → удалить/архив.)
