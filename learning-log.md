@@ -121,3 +121,14 @@ Velero backup = полный сейв игрового мира (все объе
 - inventory: local_file + templatefile(inventory.ini.tpl, {ip из ресурсов}) → пишет ansible/inventory.ini. Мост Terraform→Ansible.
 - зеркало: ~/.terraformrc (CLI-конфиг, не в репо), network_mirror → terraform-mirror.selectel.ru.
 - Файлы: main.tf (ресурсы), providers.tf (провайдеры), variables.tf (объявления), inventory.ini.tpl (шаблон), terraform.tfvars (значения, gitignored).
+
+
+## 2026-12-19 · stage-02-docker (spacing)
+Dockerfile(рецепт/инструкция для сборки образа) внутри app/; requirements = install; 
+Не забыть: .dockerignore(внутри app/) + docker-compose.yml (снаружи).
+
+## 2026-12-19 · stage-08-monitoring
+- Prometheus: метрики + правила → алерты в Alertmanager → email. Grafana: дашборды.
+- Алерты: Yandex «пароль приложения» (SMTP) → values-alerting-secret.yaml (gitignored): smtp_smarthost smtp.yandex.ru:465 + auth + route/receiver email.
+- Файлы: values.yaml (настройки stack), values-alerting-secret.yaml (SMTP), fast-alerts.yaml (PrometheusRule for:30s), grafana-ingress.yaml, prometheus-ingress.yaml (basicAuth), service-monitoring.yaml (scrape/blackbox), prometheus-users (gitignored).
+- Чартов нет — upstream kube-prometheus-stack + наши values/манифесты.
