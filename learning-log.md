@@ -132,3 +132,21 @@ Dockerfile(рецепт/инструкция для сборки образа) �
 - Алерты: Yandex «пароль приложения» (SMTP) → values-alerting-secret.yaml (gitignored): smtp_smarthost smtp.yandex.ru:465 + auth + route/receiver email.
 - Файлы: values.yaml (настройки stack), values-alerting-secret.yaml (SMTP), fast-alerts.yaml (PrometheusRule for:30s), grafana-ingress.yaml, prometheus-ingress.yaml (basicAuth), service-monitoring.yaml (scrape/blackbox), prometheus-users (gitignored).
 - Чартов нет — upstream kube-prometheus-stack + наши values/манифесты.
+
+
+## 2026-12-24 · stage-09-logging
+- Роли: Alloy = СБОРЩИК (DaemonSet, читает логи подов + метки → шлёт в Loki). Loki = ХРАНИЛИЩЕ. Grafana = просмотр (datasource Loki, НЕ плагин).
+- Поток: Поды → Alloy → Loki → Grafana (Explore, LogQL).
+- Аналогия: курьер (Alloy) → склад (Loki) → витрина (Grafana).
+- LogQL: {namespace="default"} |= "error".
+- Файлы: alloy-values.yaml (сборщик), loki-values.yaml (хранилище). Чарты upstream.
+Перепутал Alloy и Loki - наоборот первый собирает, а второй хранит логи
+
+## 2026-12-24 · stage-10-backup (Velero)
+- Velero = бэкап на уровне k8s: РЕСУРСЫ (манифесты объектов) + ДАННЫЕ томов (PVC через node-agent/Kopia). НЕ disk-snapshot.
+- Schedule: daily 3am (0 3 * * *), TTL 720h. S3 Selectel, s3creds (gitignored).
+- restore: velero restore create --from-backup <name>. Кластер должен exist.
+- Не восстанавливать служебное (Helm-секрет=фантом, токены); восстанавливать уникальное (данные/серты/пароли). GitOps: манифесты из Git, данные из Velero.
+- НАХОДКА: stage-10 не в репо → закоммитить schedule.yaml + s3creds.example.
+Восстанавливать из Velero нужно мебель, еду, аксессуары и тд - по аналогии с домом
+По факту это данные, сертификаты, пароли и т.п.
