@@ -508,13 +508,7 @@
       delegate_to: localhost
       become: no
 
-    - name: Create daily backup schedule (if absent)
-      shell: >
-        velero schedule create daily-backup --schedule="0 3 * * *"
-        --include-namespaces default,monitoring,logging --ttl 168h
-        --kubeconfig ~/k3s-config-local.yaml
-      register: sched
-      failed_when: sched.rc != 0 and 'already exists' not in sched.stderr
-      changed_when: sched.rc == 0
+    - name: Apply backup schedule          # ← ВСТАВИТЬ сюда (вместо schedule create)
+      command: kubectl --kubeconfig ~/k3s-config-local.yaml apply -f ~/devops-journey-v3/stage-10-backup/schedule.yaml
       delegate_to: localhost
       become: no
