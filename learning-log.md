@@ -150,3 +150,43 @@ Dockerfile(рецепт/инструкция для сборки образа) �
 - НАХОДКА: stage-10 не в репо → закоммитить schedule.yaml + s3creds.example.
 Восстанавливать из Velero нужно мебель, еду, аксессуары и тд - по аналогии с домом
 По факту это данные, сертификаты, пароли и т.п.
+
+## 2026-12-25 · stage-02 (spacing #3): ядро + вся петля ✅. Пробел: requirements.txt/.dockerignore/docker-compose.yml.
+Якорь: повар(app.py)+рецепт(Dockerfile)+список покупок(requirements)+мусор-фильтр(.dockerignore); compose снаружи.
+Повар (app.py) готовит по рецепту (Dockerfile) со списком покупок (requirements.txt) и не кладёт мусор в коробку (.dockerignore). А дома пробует блюдо через локальный запуск (docker-compose.yml).
+
+
+## 2026-12-25 · stage-03 (spacing): механизм Helm ✅, структура перепутана.
+Якорь-фабрика: Chart.yaml=ПАСПОРТ, values.yaml=ПУЛЬТ (оба в КОРНЕ); templates/=ФОРМЫ (deployment/service/configmap/secret/ingress). Нет main.yaml.
+Deployment=контейнеры (deployment.yaml, postgres-deployment.yaml); ConfigMap/Service/Ingress/Secret=нет. Ingress-ресурс≠controller(traefik).
+
+Верная структура:
+devops-app-chart/            ← ФАБРИКА
+├── Chart.yaml               ← ПАСПОРТ (имя, версия). НЕ шаблон!
+├── values.yaml              ← ПУЛЬТ НАСТРОЕК (что редактируешь)
+└── templates/               ← ФОРМЫ (трафареты)
+    ├── deployment.yaml      → контейнеры
+    ├── service.yaml         → сеть
+    ├── configmap.yaml       → конфиг
+    ├── secret.yaml          → секреты
+    └── ingress.yaml         → маршрут
+
+## manifests/ — 4 группы (chunking): 
+1 GitOps-доставка (argocd-application, cert-manager-application, image-updater, updater-configmap, argocd-ingress)
+2 Ключи (git-creds-secret=основной, argocd-repo-creds=не исп.)
+3 HTTPS (letsencrypt-issuer=ClusterIssuer)
+4 Postgres (deployment/pvc/service)
+Нарратив: «GitOps доставляет приложение (гр.1), для этого нужны ключи от Git (гр.2), HTTPS даёт issuer (гр.3), а данные хранит Postgres (гр.4)».
+Мнемоника: Доставка+Ключи+HTTPS+БД.
+
+Более подробно:
+argocd-application.yaml - ArgoCD деплоит наше приложение из Git
+cert-manager-application.yaml - ArgoCD деплоит cert-manager из Git
+image-updater.yaml - следит за Docker Hub → пишет новый тег
+updater-configmap.yaml - настройки Image Updater
+argocd-ingress.yaml - вход в UI ArgoCD (дашборд)
+
+## Законы обучения:
+1 Retrieval (извлекай) 2 Spacing (интервалы) 3 Interleaving (чередуй) 4 Self-explanation (объясни без книги) 5 Chunking (группируй)
++ Feedback/гиперкоррекция, Analogies/dual-coding, Elaboration (почему/как), Sleep, Metacognition (уверенность).
+Использую: 1,2,4,5 + feedback/analogies/sleep. Усилить: 3 (чередовать) + metacognition (пометки уверенности).
